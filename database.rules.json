@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "members": {
+      ".read": "auth != null && root.child('members').child(auth.uid).exists()"
+    },
+    "presence": {
+      ".read": "auth != null && root.child('members').child(auth.uid).exists()",
+      "$uid": {
+        ".write": "auth != null && root.child('members').child(auth.uid).exists() && auth.uid == $uid",
+        ".validate": "newData.val() == true"
+      }
+    },
+    "days": {
+      "$day": {
+        "$room": {
+          ".read": "auth != null && root.child('members').child(auth.uid).exists() && ($day == ((now + 19800000 - ((now + 19800000) % 86400000)) / 86400000) + '') && ($room == 'group' || $room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid))",
+          "$msg": {
+            ".write": "auth != null && root.child('members').child(auth.uid).exists() && ($day == ((now + 19800000 - ((now + 19800000) % 86400000)) / 86400000) + '') && ($room == 'group' || $room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid)) && !data.exists() && newData.child('uid').val() == auth.uid",
+            ".validate": "newData.hasChildren(['uid','text','kind','time','reply'])",
+            "uid": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 1000"
+            },
+            "kind": {
+              ".validate": "newData.val() == 'text' || newData.val() == 'sticker'"
+            },
+            "time": {
+              ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000"
+            },
+            "reply": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "reactions": {
+              "$uid": {
+                ".write": "auth != null && root.child('members').child(auth.uid).exists() && ($day == ((now + 19800000 - ((now + 19800000) % 86400000)) / 86400000) + '') && ($room == 'group' || $room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid)) && auth.uid == $uid && data.parent().parent().child('uid').exists()",
+                ".validate": "newData.val() == '❤️' || newData.val() == '😂' || newData.val() == '👍'"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
